@@ -1,0 +1,9 @@
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE and generated build output
+.idea/
+**/target/
+**/logs/
