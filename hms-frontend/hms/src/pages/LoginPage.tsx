@@ -35,7 +35,11 @@ const LoginPage = () => {
         else if (decoded.role === 'DOCTOR') navigate('/doctor/dashboard');
         else if (decoded.role === 'PATIENT') navigate('/patient/profile');
       })
-      .catch((error) => errorNotification(error?.response?.data?.errorMessage))
+      .catch((error) => {
+        const message = error?.response?.data?.errorMessage
+          || (error?.response?.status === 400 ? 'Invalid email or password' : 'Unable to login. Please try again.')
+        errorNotification(message)
+      })
       .finally(() => setLoading(false));
   };
 

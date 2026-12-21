@@ -214,12 +214,23 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       setError("");
-      const [aRes, pRes, dRes] = await Promise.all([
+      const [aResult, pResult, dResult] = await Promise.allSettled([
         getAllAppointments(), getAllPatients(), getAllDoctors(),
       ]);
-      setAppointments(safeArray(aRes.data).map(normalizeAppointment));
-      setPatients(safeArray(pRes.data).map(normalizePatient));
-      setDoctors(safeArray(dRes.data).map(normalizeDoctor));
+
+      const aRes = aResult.status === 'fulfilled' ? aResult.value : null;
+      const pRes = pResult.status === 'fulfilled' ? pResult.value : null;
+      const dRes = dResult.status === 'fulfilled' ? dResult.value : null;
+
+      setAppointments(aRes ? safeArray(aRes.data).map(normalizeAppointment) : []);
+      setPatients(pRes ? safeArray(pRes.data).map(normalizePatient) : []);
+      setDoctors(dRes ? safeArray(dRes.data).map(normalizeDoctor) : []);
+
+      if (aResult.status === 'rejected' && pResult.status === 'rejected' && dResult.status === 'rejected') {
+        setError("Failed to load dashboard data");
+      } else if (aResult.status === 'rejected') {
+        setError("Appointments are unavailable");
+      }
     } catch {
       setError("Failed to load dashboard data");
     } finally {
